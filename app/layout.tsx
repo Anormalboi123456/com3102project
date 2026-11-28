@@ -3,11 +3,14 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import "../css/common.css";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import Image from "next/image";
 import Link from "next/link";
 import AuthProvider from "@/components/AuthProvider";
 import LogoutButton from "@/components/LogoutButton";
 import { SESSION_COOKIE_NAME, verifySessionToken } from "@/lib/session";
+
+export const instant = false;
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -24,7 +27,8 @@ export const metadata: Metadata = {
   description: "For students and tecacher of HSU, public are welcomed too.",
 };
 
-export default async function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">){
+  await connection();
   const cookieStore = await cookies();
   let session = null;
   try {
