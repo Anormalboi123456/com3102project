@@ -146,6 +146,14 @@ export default async function RootLayout({ children }: LayoutProps<"/">){
                       Grades
                     </Link>
                   </td>
+                  <td>
+                    <Link
+                      className="slide-in block w-full rounded bg-green-600 px-4 py-2 text-center text-white"
+                      href="/Social"
+                    >
+                      Social
+                    </Link>
+                  </td>
                 </tr>
               </tbody>
             </table>
