@@ -46,7 +46,7 @@ SELECT * FROM (
     'S202401',
     NULL,
     2024,
-    'Bachelor of Science in Computer Science',
+    'BSC-AC',
     'Open Day'
   UNION ALL
   SELECT
@@ -56,7 +56,7 @@ SELECT * FROM (
     'S202305',
     NULL,
     2023,
-    'Bachelor of Business Administration',
+    'BBA-GB',
     'Friend'
   UNION ALL
   SELECT

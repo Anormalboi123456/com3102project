@@ -8,6 +8,7 @@ export default function Register() {
   const [message, setMessage] = useState("")
   const [isHsuStudent, setIsHsuStudent] = useState<"yes" | "no" | "">("")
   const [isHsuStaff, setIsHsuStaff] = useState<"yes" | "no" | "">("")
+  const [isHsuStudentorStaff, setIsHsuStafforstudent] = useState<"student" | "staff" | "neither">("neither")
   const [redirectSeconds, setRedirectSeconds] = useState<number | null>(null)
   const router = useRouter()
 
@@ -30,40 +31,42 @@ export default function Register() {
     const formData = new FormData(event.currentTarget)
     const username = String(formData.get("username") ?? "").trim()
     const password = String(formData.get("password") ?? "")
-
+    const studentStatus = isHsuStudent
+    const staffStatus = isHsuStaff
+    const entranceyrs = Number(formData.get("entrance_year"))
+    const Programname = String(formData.get("programme")?? "").trim().toUpperCase()
+    const studentId = String(formData.get("student_id") ?? "").trim().toUpperCase()
+    const staffNumber = String(formData.get("staff_number") ?? "").trim()
+    const valid = /^(?:(?:BBA|BA|BSC|BSOCSC)-[A-Z0-9]+(?:-[A-Z0-9]+)*|BTB-TB)$/;
     if (!username || !password) {
       setMessage("Enter your username and password.")
       return
     }
-
+    
+    if (isHsuStudentorStaff == "student" && !valid.test(Programname) ){
+      setMessage("Enter a valid programme code, such as BSC-AC. If you are from BTB then BTB-TB.")
+      return
+    }
     if (new TextEncoder().encode(password).length > 72) {
       setMessage("Password must be 72 bytes or fewer.")
       return
     }
-
-    const studentStatus = formData.get("isHsuStudent")
-    if (studentStatus !== "yes" && studentStatus !== "no") {
-      setMessage("Choose whether you are a HSU student.")
+    if (entranceyrs !== 1 && entranceyrs !== 2 && entranceyrs !== 3 && entranceyrs !== 4){
+      setMessage("return a vaild year 1-4")
       return
     }
 
-    const studentId = String(formData.get("student_id") ?? "").trim().toUpperCase()
-    if (studentStatus === "yes" && !/^S\d{6}$/.test(studentId)) {
+  
+    if (isHsuStudentorStaff === "student" && !/^S\d{6}$/.test(studentId)) {
       setMessage("Student number must be S followed by exactly 6 digits (for example, S123456).")
       return
     }
-
-    const staffStatus = formData.get("isHsuStaff")
-    if (staffStatus !== "yes" && staffStatus !== "no") {
-      setMessage("Choose whether you are a HSU staff member.")
-      return
-    }
-
-    const staffNumber = String(formData.get("staff_number") ?? "").trim()
-    if (staffStatus === "yes" && !staffNumber) {
+   
+    if (isHsuStudentorStaff === "staff" && !staffNumber) {
       setMessage("Enter your HSU staff number.")
       return
     }
+ 
 
     const payload = {
       username,
@@ -139,58 +142,50 @@ export default function Register() {
         </label>
 
         <fieldset className="flex flex-col gap-2">
-          <legend>Are you a HSU student?</legend>
+          <legend>Are you a HSU student or Staff?</legend>
           <div className="flex gap-4">
             <label className="flex items-center gap-1">
               <input
-                name="isHsuStudent"
+                name="isHsuStudentorStaff"
                 type="radio"
                 value="yes"
                 required
-                checked={isHsuStudent === "yes"}
-                onChange={() => setIsHsuStudent("yes")}
+                checked={isHsuStudent === "yes" && isHsuStaff === "no"}
+                onChange={() => {setIsHsuStudent("yes");
+                  setIsHsuStaff("no");
+                  setIsHsuStafforstudent("student");
+                }}
               />
-              Yes
+              Student
             </label>
             <label className="flex items-center gap-1">
               <input
-                name="isHsuStudent"
+                name="isHsuStudentorStaff"
                 type="radio"
                 value="no"
-                checked={isHsuStudent === "no"}
-                onChange={() => setIsHsuStudent("no")}
+                checked={isHsuStaff === "yes" && isHsuStudent === "no"}
+                onChange={() => {setIsHsuStaff("yes");
+                  setIsHsuStudent("no");
+                  setIsHsuStafforstudent("staff");
+                }}
               />
-              No
+              Staff
             </label>
-          </div>
-        </fieldset>
-        <fieldset className="flex flex-col gap-2">
-          <legend>Are you a HSU Staff?</legend>
-          <div className="flex gap-4">
-            <label className="flex items-center gap-1">
+              <label className="flex items-center gap-1">
               <input
-                name="isHsuStaff"
-                type="radio"
-                value="yes"
-                required
-                checked={isHsuStaff === "yes"}
-                onChange={() => setIsHsuStaff("yes")}
-              />
-              Yes
-            </label>
-            <label className="flex items-center gap-1">
-              <input
-                name="isHsuStaff"
+                name="isHsuStudentorStaff"
                 type="radio"
                 value="no"
-                checked={isHsuStaff === "no"}
-                onChange={() => setIsHsuStaff("no")}
+                checked={isHsuStaff === "no" && isHsuStudent === "no"}
+                onChange={() => {setIsHsuStudent("no");
+                  setIsHsuStaff("no");
+                  setIsHsuStafforstudent("neither");
+                }}
               />
-              No
-            </label>
+              Neither
+              </label>
           </div>
         </fieldset>
-
         {isHsuStaff === "yes" && (
           <label className="flex flex-col gap-1">
             <span>Staff number</span>
@@ -219,11 +214,12 @@ export default function Register() {
               />
             </label>
             <label className="flex flex-col gap-1">
-              <span>Year of entrance</span>
+              <span>Year</span>
               <input
                 className="login-input slide-in"
                 name="entrance_year"
-                type="text"
+                type="number"
+                title="Enter year 1- 4"
                 required
               />
             </label>
@@ -233,6 +229,8 @@ export default function Register() {
                 className="login-input slide-in"
                 name="programme"
                 type="text"
+                title="Enter with format BBA BA BSC BSOCSC BTB - (your program short form eg.BSC-AC)
+                If you are BTB student please enter BTB-TB"
                 required
               />
             </label>
@@ -251,7 +249,7 @@ export default function Register() {
           <button className="rounded bg-blue-600 px-4 py-2 text-white" type="submit">
             Register
           </button>
-          <button className="rounded border bg-blue-500 px-4 py-2" type="reset">
+          <button className="rounded border bg-blue-500 px-4 py-2 text-white" type="reset">
             Reset
           </button>
           <Link className="rounded bg-blue-600 px-4 py-2 text-white" href="/Login">
@@ -264,6 +262,19 @@ export default function Register() {
             : `Registration successful. Redirecting in ${redirectSeconds} second${redirectSeconds === 1 ? "" : "s"}...`}
         </p>
       </form>
+      {/*hidden form, sorry for feeling lazy to restructure the whole api and sql :(  */}
+      <form>  
+        <input
+    type="hidden"
+    name="isHsuStudent"
+    value={isHsuStudentorStaff === "student" ? "yes" : "no"}
+  />
+  <input
+    type="hidden"
+    name="isHsuStaff"
+    value={isHsuStudentorStaff === "staff" ? "yes" : "no"}
+  /></form>
+
     </div>
   )
 }

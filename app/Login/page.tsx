@@ -110,7 +110,7 @@ export default function Login() {
         <button className="rounded bg-blue-600 px-4 py-2 text-white" type="submit">
             Log in
         </button>
-        <button className="rounded border bg-blue-500 px-4 py-2" type="reset">
+        <button className="rounded border bg-blue-500 px-4 py-2 text-white" type="reset">
             Reset
         </button>
         <Link className="rounded bg-blue-600 px-4 py-2 text-white" href='../Register'>
