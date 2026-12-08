@@ -51,7 +51,7 @@ export default function Register() {
       setMessage("Password must be 72 bytes or fewer.")
       return
     }
-    if (entranceyrs !== 1 && entranceyrs !== 2 && entranceyrs !== 3 && entranceyrs !== 4){
+    if (isHsuStudentorStaff == "student" && entranceyrs !== 1 && entranceyrs !== 2 && entranceyrs !== 3 && entranceyrs !== 4){
       setMessage("return a vaild year 1-4")
       return
     }
